@@ -32,12 +32,6 @@
     sb.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
   }
 
-  // placeholder openCase
-  function openCase(id){
-    // para agora abre alert; na versão seguinte podemos abrir modal ou case.html
-     window.location.href = `../pages/page.html`;
-  }
-
   // close sidebar on Esc
   document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){
     const sb = document.getElementById('sidebar');
@@ -125,47 +119,30 @@
     countEls.forEach(function (el) { countObserver.observe(el); });
   }());
 
-  // UI Design slider autoplay
+  // Abas da seção de projetos (Todos / Front-End / UI Design / Design System)
   (function () {
-    var track     = document.querySelector('#uiSlider .card-slides-track');
-    var dotsWrap  = document.getElementById('uiDots');
-    if (!track || !dotsWrap) return;
+    var tabs = document.querySelectorAll('.project-tab');
+    var panels = document.querySelectorAll('.tab-panel');
+    if (!tabs.length || !panels.length) return;
 
-    var slides  = track.querySelectorAll('.card-slide');
-    var total   = Math.min(slides.length, 3);
-    var current = 0;
-    var timer;
-
-    if (total <= 1) return;
-
-    // gera dots conforme a quantidade real (máx 3)
-    for (var i = 0; i < total; i++) {
-      var dot = document.createElement('span');
-      dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
-      dotsWrap.appendChild(dot);
-    }
-    dotsWrap.classList.add('visible');
-
-    var dots = dotsWrap.querySelectorAll('.slider-dot');
-
-    function goTo(n) {
-      current = (n + total) % total;
-      track.style.transform = 'translateX(-' + (current * 100) + '%)';
-      dots.forEach(function (d, i) {
-        d.classList.toggle('active', i === current);
+    function activate(name) {
+      tabs.forEach(function (t) {
+        var isActive = t.getAttribute('data-tab') === name;
+        t.classList.toggle('is-active', isActive);
+        t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+      panels.forEach(function (p) {
+        var isActive = p.getAttribute('data-panel') === name;
+        p.classList.toggle('is-active', isActive);
+        p.hidden = !isActive;
       });
     }
 
-    dots.forEach(function (d, i) {
-      d.addEventListener('click', function (e) {
-        e.preventDefault();
-        clearInterval(timer);
-        goTo(i);
-        timer = setInterval(function () { goTo(current + 1); }, 4000);
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        activate(tab.getAttribute('data-tab'));
       });
     });
-
-    timer = setInterval(function () { goTo(current + 1); }, 4000);
   }());
 
   // Scroll to top
